@@ -1,0 +1,205 @@
+<Window x:Class="Ledge.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:viewmodels="clr-namespace:Ledge.App.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=viewmodels:SettingsViewModel}"
+        Title="Ledge Settings"
+        Width="480"
+        Height="620"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="#18181B"
+        Foreground="#F4F4F5">
+
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#E4E4E7"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        <Style x:Key="SubtitleStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#71717A"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="0,2,0,6"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="SectionHeaderStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#38BDF8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="0,4,0,8"/>
+        </Style>
+        <Style TargetType="Slider">
+            <Setter Property="Margin" Value="0,2,0,12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#E4E4E7"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="0,8,0,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="Ledge Preferences"
+                       FontSize="20"
+                       FontWeight="Bold"
+                       Foreground="#FFFFFF"/>
+            <TextBlock Text="Customize your Dynamic Island position, appearance and audio sensitivity"
+                       FontSize="12"
+                       Foreground="#71717A"
+                       Margin="0,2,0,0"/>
+        </StackPanel>
+
+        <!-- Options ScrollView -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-8,0" Padding="0,0,8,0">
+            <StackPanel>
+                <!-- 1. Position & Alignment -->
+                <TextBlock Text="Position &amp; Screen Placement" Style="{StaticResource SectionHeaderStyle}"/>
+
+                <TextBlock Text="Vertical Height (Top Offset)"/>
+                <TextBlock Text="Adjusts how far down from the top edge of your screen the notch floats (Default is ~1 cm)."
+                           Style="{StaticResource SubtitleStyle}"/>
+                <Slider Minimum="-30" Maximum="60" Value="{Binding TopOffsetDelta}" TickFrequency="5" IsSnapToTickEnabled="True"/>
+
+                <TextBlock Text="Horizontal Alignment (Left / Center / Right Nudge)"/>
+                <TextBlock Text="Nudges the notch horizontally so it aligns with your laptop webcam or monitor center."
+                           Style="{StaticResource SubtitleStyle}"/>
+                <Slider Minimum="-200" Maximum="200" Value="{Binding HorizontalOffset}" TickFrequency="10" IsSnapToTickEnabled="True"/>
+
+                <Separator Background="#27272A" Margin="0,8,0,14"/>
+
+                <!-- 2. Visuals & Frosted Glass -->
+                <TextBlock Text="Visuals &amp; Frosted Glass" Style="{StaticResource SectionHeaderStyle}"/>
+
+                <TextBlock Text="1. Player Card Width (When Clicked Open)"/>
+                <TextBlock Text="How wide the full card looks when clicked to show clock, artwork and volume controls."
+                           Style="{StaticResource SubtitleStyle}"/>
+                <Slider Minimum="380" Maximum="560" Value="{Binding ExpandedWidth}"/>
+
+                <TextBlock Text="2. Glass Tint Darkness (Transparency)"/>
+                <TextBlock Text="How dark or see-through the frosted glass capsule background appears (Lower = more transparent)."
+                           Style="{StaticResource SubtitleStyle}"/>
+                <Slider Minimum="0.3" Maximum="1.0" Value="{Binding Opacity}" TickFrequency="0.05" IsSnapToTickEnabled="True"/>
+
+                <TextBlock Text="3. Visualizer Beat Reactivity (Bounce Strength)"/>
+                <TextBlock Text="How tall and lively the equalizer bars jump in response to music, drums and instruments."
+                           Style="{StaticResource SubtitleStyle}"/>
+                <Slider Minimum="0.2" Maximum="3.0" Value="{Binding AudioSensitivity}"/>
+
+                <CheckBox Content="Dynamic Album-Art Color Adaptation"
+                          IsChecked="{Binding DynamicAlbumColorEnabled}"/>
+                <TextBlock Text="Extracts dominant vibrant colors from album covers and gently adapts the specular glass rim, glow, and bars."
+                           Style="{StaticResource SubtitleStyle}" Margin="20,-4,0,8"/>
+
+                <CheckBox Content="Opaque dark-glass fallback"
+                          IsChecked="{Binding UseOpaqueGlassFallback}"/>
+                <TextBlock Text="Uses a high-contrast dark glass surface when DWM transparency is disabled or on battery saver."
+                           Style="{StaticResource SubtitleStyle}" Margin="20,-4,0,8"/>
+
+                <Separator Background="#27272A" Margin="0,8,0,14"/>
+
+                <!-- 3. Smart Idle & Clock Mode -->
+                <TextBlock Text="Smart Idle &amp; Clock Mode" Style="{StaticResource SectionHeaderStyle}"/>
+
+                <TextBlock Text="Idle Appearance (When no audio is playing)"/>
+                <TextBlock Text="Choose how Ledge rests when your browsers and system audio are completely idle."
+                           Style="{StaticResource SubtitleStyle}"/>
+                <ComboBox SelectedIndex="{Binding IdleModeIndex}" Margin="0,4,0,12" Background="#27272A" Foreground="#FFFFFF" Padding="8,5">
+                    <ComboBoxItem Content="Minimal Camera Dot (Aperture 32×22)"/>
+                    <ComboBoxItem Content="Live Clock Pill (Live time 96×26)"/>
+                    <ComboBoxItem Content="Smart Auto-Fade (Clock for 15s, then Dot)"/>
+                </ComboBox>
+
+                <Separator Background="#27272A" Margin="0,8,0,14"/>
+
+                <!-- 4. Smart Fullscreen Behavior -->
+                <TextBlock Text="Smart Fullscreen Behavior" Style="{StaticResource SectionHeaderStyle}"/>
+
+                <CheckBox Content="Auto-hide in full-screen games and video (F11)"
+                          IsChecked="{Binding AutoHideInFullScreen}"/>
+                <TextBlock Text="Automatically hides Ledge when playing games or watching fullscreen video, and restores instantly when you exit."
+                           Style="{StaticResource SubtitleStyle}" Margin="20,-4,0,8"/>
+
+                <CheckBox Content="Keep visible in borderless full-screen applications"
+                          IsChecked="{Binding KeepVisibleInBorderlessFullScreen}"/>
+                <TextBlock Text="Maintains Ledge overlay on top of borderless maximized windows, hiding only for exclusive DirectX games and presentations."
+                           Style="{StaticResource SubtitleStyle}" Margin="20,-4,0,8"/>
+
+                <Separator Background="#27272A" Margin="0,8,0,14"/>
+
+                <!-- 5. Performance & Power Optimization -->
+                <TextBlock Text="Performance &amp; Battery Optimization" Style="{StaticResource SectionHeaderStyle}"/>
+
+                <CheckBox Content="Adaptive rendering frame-rate"
+                          IsChecked="{Binding AdaptiveFramerateEnabled}"/>
+                <TextBlock Text="Renders at 60 FPS only while audio is actively playing; throttles/pauses to 0 FPS when idle to eliminate CPU drain."
+                           Style="{StaticResource SubtitleStyle}" Margin="20,-4,0,8"/>
+
+                <CheckBox Content="Battery-aware power saver mode"
+                          IsChecked="{Binding BatterySaverOptimizationEnabled}"/>
+                <TextBlock Text="Reduces animation complexity and throttles visualizer to 30 FPS when Windows Battery Saver is engaged."
+                           Style="{StaticResource SubtitleStyle}" Margin="20,-4,0,8"/>
+
+                <Separator Background="#27272A" Margin="0,8,0,14"/>
+
+                <!-- 6. Shortcuts & Recovery -->
+                <TextBlock Text="Shortcuts &amp; System Tray Recovery" Style="{StaticResource SectionHeaderStyle}"/>
+                <TextBlock Text="Global Hotkeys:" FontWeight="SemiBold" Foreground="#E2E8F0"/>
+                <TextBlock Text="• Win + Alt + L : Expand / Collapse Ledge&#x0a;• Win + Alt + P : Toggle Pin&#x0a;• Win + Alt + S : Open Settings"
+                           Style="{StaticResource SubtitleStyle}" Margin="8,2,0,8"/>
+                <TextBlock Text="System Tray Icon: Right-click the Ledge tray icon in your taskbar notification area to recover the window or restart audio anytime."
+                           Style="{StaticResource SubtitleStyle}" Margin="8,0,0,8"/>
+
+                <Separator Background="#27272A" Margin="0,8,0,14"/>
+
+                <!-- 7. Windows Startup -->
+                <TextBlock Text="System Integration" Style="{StaticResource SectionHeaderStyle}"/>
+
+                <CheckBox Content="Start automatically with Windows (Boot Startup)"
+                          IsChecked="{Binding LaunchOnStartup}"/>
+                <TextBlock Text="Starts Ledge silently in the background whenever your laptop turns on."
+                           Style="{StaticResource SubtitleStyle}" Margin="20,-4,0,8"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Bottom Actions -->
+        <Grid Grid.Row="2" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                    Content="Reset Defaults"
+                    Padding="14,7"
+                    Background="#27272A"
+                    Foreground="#A1A1AA"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Click="ResetButton_Click"/>
+
+            <Button Grid.Column="2"
+                    Content="Done"
+                    Padding="22,7"
+                    Background="#3B82F6"
+                    Foreground="#FFFFFF"
+                    FontWeight="SemiBold"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Click="DoneButton_Click"/>
+        </Grid>
+    </Grid>
+</Window>
